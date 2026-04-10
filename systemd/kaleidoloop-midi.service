@@ -1,0 +1,13 @@
+[Unit]
+Description=Kaleidoloop USB-A MIDI host port connector
+# Run after the sound subsystem is up. setup-usb-midi.sh polls for PureData
+# internally (up to 30 s), so no explicit ordering on a PD service is needed.
+After=sound.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/kaleidoloop/scripts/setup-usb-midi.sh
+
+[Install]
+WantedBy=multi-user.target
