@@ -1,0 +1,26 @@
+# 99-kaleidoloop-midi.rules
+# Automatically routes USB MIDI controllers plugged into the Kaleidoloop v2
+# USB-A host port to PureData's ALSA MIDI input.
+#
+# Install to: /etc/udev/rules.d/99-kaleidoloop-midi.rules
+# Reload with: udevadm control --reload-rules && udevadm trigger
+#
+# The scripts are expected at /opt/kaleidoloop/scripts/. Adjust the path
+# if your installation places them elsewhere.
+#
+# Design notes:
+#   - Matches on KERNEL=="controlC[0-9]*" because ALSA creates the controlC*
+#     device last when registering a new sound device, ensuring all sequencer
+#     ports exist by the time the script runs.
+#   - DRIVERS=="usb" restricts the rule to USB-attached devices, preventing
+#     false triggers from the Kaleidoloop's own built-in audio hardware.
+#   - auto-connect-midi.sh defers the aconnect call 2s in a background
+#     subshell to avoid blocking udev and to give ALSA time to settle.
+
+# USB sound device added — connect its MIDI ports to PureData
+SUBSYSTEM=="sound", KERNEL=="controlC[0-9]*", DRIVERS=="usb", ACTION=="add", \
+    RUN+="/opt/kaleidoloop/scripts/auto-connect-midi.sh"
+
+# USB sound device removed — log the event for diagnostics
+SUBSYSTEM=="sound", KERNEL=="controlC[0-9]*", DRIVERS=="usb", ACTION=="remove", \
+    RUN+="/bin/sh -c 'echo \"$(date) USB MIDI device removed\" >> /var/log/kaleidoloop-midi.log'"
