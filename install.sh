@@ -17,8 +17,20 @@ REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT_DEST=/opt/kaleidoloop/scripts
 UDEV_DEST=/etc/udev/rules.d
 SYSTEMD_DEST=/etc/systemd/system
+PD_MODES=/sdcard/pd/modes
+PD_DIR=/sdcard/pd
 
 echo "Installing Kaleidoloop USB-A MIDI support..."
+
+# --- PureData mode (slot 7) ---
+install -d "$PD_MODES/7-usb-midi-ctrl"
+install -m 0644 "$REPO_DIR/pd/modes/1-usb-midi-ctrl/module.pd" \
+    "$PD_MODES/7-usb-midi-ctrl/module.pd"
+echo "  Mode installed to $PD_MODES/7-usb-midi-ctrl"
+
+# --- MIDI config ---
+install -m 0644 "$REPO_DIR/pd/midi.txt" "$PD_DIR/midi.txt"
+echo "  MIDI config installed to $PD_DIR/midi.txt"
 
 # --- Scripts ---
 install -d "$SCRIPT_DEST"
@@ -38,4 +50,4 @@ systemctl daemon-reload
 systemctl enable --now kaleidoloop-midi.service
 echo "  systemd service installed and enabled"
 
-echo "Done. Plug in a USB MIDI controller and check /var/log/kaleidoloop-midi.log."
+echo "Done. Plug in a USB MIDI controller, boot, and select mode 7."
